@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特定技能評価試験（建設）練習問題 第4回 | Anh Trọng Dạy Gino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #2d5016;
+    --green-mid: #4a7c28;
+    --green-accent: #6aab32;
+    --green-light: #8dc63f;
+    --green-bar: #7ab327;
+    --bg: #f5f5f5;
+    --white: #ffffff;
+    --gray-mid: #cccccc;
+    --text-dark: #1a1a1a;
+    --text-mid: #444444;
+    --text-light: #888888;
+    --red: #c0392b;
+    --orange: #e67e22;
+    --correct-bg: #eaf5d3;
+    --correct-border: #6aab32;
+    --wrong-bg: #fdf0ee;
+    --wrong-border: #c0392b;
+    --header-h: 52px;
+    --footer-h: 50px;
+    --sidebar-w: 70px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP','Noto Sans',sans-serif; background: var(--bg); color: var(--text-dark); min-height: 100vh; font-size: 15px; }
+
+  #header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-h); background: #1e1e1e; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; border-bottom: 3px solid var(--green-bar); }
+  #header-left { display: flex; flex-direction: column; gap: 1px; }
+  #header-left .meta { font-size: 11px; color: #ccc; }
+  #header-left .meta span { color: #fff; font-weight: 600; }
+  #header-center { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #header-center .timer-label { font-size: 10px; color: #aaa; letter-spacing: 1px; }
+  #timer { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 2px; font-family: 'Courier New', monospace; }
+  #timer.warn { color: #f39c12; }
+  #timer.danger { color: #e74c3c; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #header-right { display: flex; align-items: center; }
+  .btn-end { background: var(--orange); color: #fff; border: none; cursor: pointer; padding: 6px 18px; border-radius: 4px; font-size: 13px; font-weight: 700; font-family: inherit; transition: background .2s; }
+  .btn-end:hover { background: #d35400; }
+
+  #subheader { position: fixed; top: var(--header-h); left: 0; right: 0; height: 28px; background: #2a2a2a; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 11px; color: #bbb; z-index: 99; }
+  #subheader .exam-name { color: #ddd; }
+  #subheader .examinee { color: #ddd; }
+
+  #brand-tag { position: fixed; top: calc(var(--header-h) + 28px + 8px); right: 12px; background: var(--green-dark); color: #fff; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 3px; letter-spacing: .5px; z-index: 98; opacity: .85; }
+
+  #layout { display: flex; padding-top: calc(var(--header-h) + 28px); padding-bottom: var(--footer-h); min-height: 100vh; }
+
+  #sidebar { position: fixed; top: calc(var(--header-h) + 28px); left: 0; bottom: var(--footer-h); width: var(--sidebar-w); background: #2a2a2a; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 5px; z-index: 90; }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: #1e1e1e; }
+  #sidebar::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+  .nav-btn { width: 100%; aspect-ratio: 1; border: none; cursor: pointer; border-radius: 4px; font-size: 12px; font-weight: 700; font-family: inherit; transition: all .15s; display: flex; align-items: center; justify-content: center; }
+  .nav-btn.unanswered { background: #555; color: #ccc; }
+  .nav-btn.answered { background: var(--green-accent); color: #fff; }
+  .nav-btn.active { background: var(--green-light); color: #fff; outline: 2px solid #fff; }
+  .nav-btn:hover { filter: brightness(1.15); }
+
+  #main { margin-left: var(--sidebar-w); flex: 1; padding: 20px 24px; max-width: 900px; }
+
+  .q-card { background: var(--white); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .q-body { padding: 22px 24px 18px; }
+  .q-number { font-size: 11px; font-weight: 700; color: var(--green-mid); letter-spacing: 1px; margin-bottom: 10px; }
+  .q-text-jp { font-size: 16px; font-weight: 500; line-height: 1.7; color: var(--text-dark); margin-bottom: 4px; }
+  .q-furigana { font-size: 12px; color: var(--text-light); line-height: 1.6; margin-bottom: 16px; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { border: 1.5px solid var(--gray-mid); border-radius: 4px; padding: 12px 16px; cursor: pointer; transition: all .15s; display: flex; align-items: flex-start; gap: 12px; background: var(--white); position: relative; }
+  .opt:hover { border-color: var(--green-mid); background: #f8fef2; }
+  .opt.show-correct { border-color: var(--correct-border); background: var(--correct-bg); }
+  .opt.selected-wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+  .opt-num { min-width: 22px; height: 22px; border-radius: 50%; background: var(--gray-mid); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; transition: background .15s; }
+  .opt.show-correct .opt-num { background: var(--green-accent); }
+  .opt.selected-wrong .opt-num { background: var(--red); }
+  .opt-text { flex: 1; }
+  .opt-jp { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .opt-badge { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+
+  .explanation { border-top: 2px solid var(--green-accent); background: #f8fef2; padding: 18px 24px; display: none; }
+  .explanation.show { display: block; }
+  .exp-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .exp-badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+  .exp-badge.correct { background: var(--green-accent); color: #fff; }
+  .exp-badge.wrong { background: var(--red); color: #fff; }
+  .exp-answer-label { font-size: 12px; color: var(--text-mid); }
+  .exp-answer-val { font-weight: 700; color: var(--green-dark); }
+  .exp-question-vn { background: #fff8e1; border-left: 3px solid var(--orange); border-radius: 4px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-dark); line-height: 1.7; }
+  .exp-question-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--orange); text-transform: uppercase; margin-bottom: 3px; }
+  .exp-section { margin-bottom: 14px; }
+  .exp-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--text-light); text-transform: uppercase; margin-bottom: 5px; }
+  .exp-text-vn { font-size: 13px; line-height: 1.75; color: var(--text-dark); background: rgba(255,255,255,.7); padding: 10px 12px; border-radius: 4px; border-left: 3px solid var(--green-accent); }
+  .exp-text-jp { font-size: 12px; line-height: 1.75; color: var(--text-mid); background: rgba(255,255,255,.5); padding: 8px 12px; border-radius: 4px; margin-top: 6px; }
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+  .vocab-item { background: rgba(255,255,255,.8); border: 1px solid #d4edb0; border-radius: 4px; padding: 7px 10px; font-size: 12px; line-height: 1.5; }
+  .vocab-jp { font-weight: 700; color: var(--green-dark); }
+  .vocab-vn { color: var(--text-mid); }
+
+  #footer { position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-h); background: #1e1e1e; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; border-top: 2px solid var(--green-bar); }
+  #footer-left { display: flex; align-items: center; gap: 12px; }
+  .btn-icon { width: 34px; height: 34px; background: #333; border: 1px solid #555; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #ccc; transition: background .15s; }
+  .btn-icon:hover { background: #444; }
+  #footer-center { font-size: 12px; color: #888; }
+  #footer-center span { color: #ddd; font-weight: 600; }
+  #footer-right { display: flex; align-items: center; gap: 10px; }
+  .btn-nav { padding: 8px 22px; border-radius: 4px; border: none; cursor: pointer; font-size: 13px; font-weight: 700; font-family: inherit; transition: all .15s; }
+  .btn-prev { background: #444; color: #ccc; }
+  .btn-prev:hover { background: #555; }
+  .btn-next { background: var(--green-accent); color: #fff; }
+  .btn-next:hover { background: var(--green-light); }
+  .btn-nav:disabled { opacity: .4; cursor: not-allowed; }
+
+  #progress-bar-wrap { position: fixed; top: calc(var(--header-h) + 28px); left: var(--sidebar-w); right: 0; height: 3px; z-index: 95; background: #ddd; }
+  #progress-bar { height: 100%; background: var(--green-accent); transition: width .3s ease; }
+
+  #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; align-items: center; justify-content: center; }
+  #modal-overlay.show { display: flex; }
+  #modal { background: #fff; border-radius: 8px; padding: 36px 40px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,.3); }
+  #modal h2 { font-size: 22px; margin-bottom: 6px; color: var(--green-dark); }
+  #modal .score-big { font-size: 56px; font-weight: 700; color: var(--green-accent); line-height: 1; margin: 16px 0 4px; }
+  #modal .score-sub { font-size: 14px; color: var(--text-light); margin-bottom: 20px; }
+  #modal .msg { font-size: 13px; color: var(--text-mid); margin-bottom: 24px; line-height: 1.7; }
+  .btn-restart { background: var(--green-accent); color: #fff; border: none; cursor: pointer; padding: 10px 32px; border-radius: 4px; font-size: 14px; font-weight: 700; font-family: inherit; }
+  .btn-restart:hover { background: var(--green-light); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #eee; }
+  ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-left">
+    <div class="meta">設問：<span id="q-pos">1</span> &nbsp;|&nbsp; セクション：<span>練習第4回</span></div>
+    <div class="meta">特定技能評価試験（建設分野）</div>
+  </div>
+  <div id="header-center">
+    <div class="timer-label">⏱ 残り時間</div>
+    <div id="timer">01:00:00</div>
+  </div>
+  <div id="header-right">
+    <button class="btn-end" onclick="endExam()">終了</button>
+  </div>
+</div>
+
+<div id="subheader">
+  <span class="exam-name">試験：特定技能評価試験（建設分野）練習問題 第4回</span>
+  <span class="examinee">受験者名：学習中</span>
+</div>
+
+<div id="brand-tag">Anh Trọng Dạy Gino</div>
+<div id="progress-bar-wrap"><div id="progress-bar" style="width:3.45%"></div></div>
+
+<div id="layout">
+  <div id="sidebar"></div>
+  <div id="main">
+    <div class="q-card">
+      <div class="q-body" id="q-body"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">
+  <div id="footer-left">
+    <div class="btn-icon">⚙</div>
+    <div class="btn-icon">?</div>
+  </div>
+  <div id="footer-center">
+    問題 <span id="f-cur">1</span> / <span id="f-total">29</span>
+    &nbsp;｜&nbsp; 回答済: <span id="f-answered">0</span>
+  </div>
+  <div id="footer-right">
+    <button class="btn-nav btn-prev" id="btn-prev" onclick="navigate(-1)" disabled>◀ 戻る</button>
+    <button class="btn-nav btn-next" id="btn-next" onclick="navigate(1)">次へ ▶</button>
+  </div>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>試験終了</h2>
+    <div class="score-big" id="modal-score">0</div>
+    <div class="score-sub" id="modal-sub"></div>
+    <div class="msg" id="modal-msg"></div>
+    <button class="btn-restart" onclick="restartExam()">もう一度やり直す</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    jp: "建設リサイクル法の目的は何ですか。",
+    furigana: "（けんせつリサイクルほうの もくてきは なんですか。）",
+    vn: "Mục đích của Luật tái chế xây dựng là gì?",
+    options: ["廃材の適切な処理や再資源化（はいざいの てきせつな しょりや さいしげんか）","建物を自由に壊すこと（たてものを じゆうに こわすこと）","ゴミを他の現場に運ぶこと（ゴミを ほかの げんばに はこぶこと）","新しい工具を使うこと（あたらしい こうぐを つかうこと）"],
+    answer: 0,
+    exp_vn: "Luật tái chế xây dựng yêu cầu phân loại và xử lý thích hợp các vật liệu phế thải trong công trình xây dựng để thúc đẩy việc tái sử dụng và tái chế tài nguyên.",
+    exp_jp: "建設リサイクル法（けんせつリサイクルほう）では、建設廃棄物（けんせつはいきぶつ）を資材（しざい）ごとに分別（ぶんべつ）して再資源化（さいしげんか）と再利用（さいりよう）を促進（そくしん）することが求（もと）められています。",
+    vocab: [["建設リサイクル法（けんせつリサイクルほう）","Luật tái chế xây dựng"],["廃材（はいざい）","vật liệu phế thải, vật liệu bỏ đi"],["再資源化（さいしげんか）","tái chế, biến thành tài nguyên lại"]]
+  },
+  {
+    jp: "工事現場で発生した廃棄物はどうしなければなりませんか。",
+    furigana: "（こうじげんばで はっせいした はいきぶつは どうしなければなりませんか。）",
+    vn: "Rác thải phát sinh tại công trường xây dựng phải được xử lý như thế nào?",
+    options: ["決められた方法で分類し保管する（きめられた ほうほうで ぶんるいし ほかんする）","すぐに燃やす（すぐに もやす）","そのまま道路に置く（そのまま どうろに おく）","家庭に持ち帰る（かていに もちかえる）"],
+    answer: 0,
+    exp_vn: "Rác thải phát sinh tại công trường phải được lưu trữ tại địa điểm đã quy định theo phương pháp phân loại đã quy định. Người làm việc tại công trường phải xử lý rác thải theo bảng kê khai do nhà thầu chính lập ra.",
+    exp_jp: "工事現場（こうじげんば）で発生（はっせい）した廃棄物（はいきぶつ）は、現場（げんば）で決（き）められた分類方法（ぶんるいほうほう）に従（したが）って、決（き）められた場所（ばしょ）に保管（ほかん）しなければなりません。",
+    vocab: [["廃棄物（はいきぶつ）","rác thải, chất thải"],["分類（ぶんるい）","phân loại"],["保管（ほかん）","lưu giữ, bảo quản"]]
+  },
+  {
+    jp: "大気汚染防止法は、何を防止するための法律ですか。",
+    furigana: "（たいきおせんぼうしほうは、なにを ぼうしするための ほうりつですか。）",
+    vn: "Luật phòng chống ô nhiễm không khí nhằm phòng ngừa điều gì?",
+    options: ["空気の汚染（くうきの おせん）","地面の汚れ（じめんの よごれ）","水の使用量（みずの しようりょう）","建物の色（たてものの いろ）"],
+    answer: 0,
+    exp_vn: "Luật phòng chống ô nhiễm không khí quy định tiêu chuẩn xả thải các chất gây ô nhiễm không khí từ các nhà máy và cơ sở kinh doanh. Đặc biệt khi phá dỡ công trình có chứa amiăng phải có các biện pháp ngăn chặn bụi phát tán ra không khí.",
+    exp_jp: "大気汚染防止法（たいきおせんぼうしほう）では、工場（こうじょう）や事業場（じぎょうじょう）から排出（はいしゅつ）、または飛散（ひさん）する大気汚染物質（たいきおせんぶっしつ）について、物質（ぶっしつ）の種類（しゅるい）ごとに排出基準（はいしゅつきじゅん）などが定（さだ）められています。",
+    vocab: [["大気汚染（たいきおせん）","ô nhiễm không khí"],["飛散（ひさん）","phát tán, bay tán ra"],["排出基準（はいしゅつきじゅん）","tiêu chuẩn xả thải"]]
+  },
+  {
+    jp: "アスベストを含む建物を解体する場合、いつまでに届出が必要ですか。",
+    furigana: "（アスベストを ふくむ たてものを かいたいする ばあい、いつまでに とどけでが ひつようですか。）",
+    vn: "Khi phá dỡ công trình có chứa amiăng, phải thông báo trước bao nhiêu ngày?",
+    options: ["14日前まで（14にちまえまで）","当日（とうじつ）","1週間後（1しゅうかんご）","1か月後（1かげつご）"],
+    answer: 0,
+    exp_vn: "Khi thi công phá dỡ các công trình có sử dụng amiăng, bắt buộc phải thông báo cho 都道府県知事 trước 14 ngày tính từ ngày bắt đầu thi công. Amiăng là vật liệu từng được sử dụng cho mục đích chống cháy và cách nhiệt nhưng hiện đã bị cấm vì gây hại cho sức khỏe.",
+    exp_jp: "アスベスト（特定粉じん（とくていふんじん））が使用（しよう）されている建築物（けんちくぶつ）の解体作業（かいたいさぎょう）を行（おこな）う場合（ばあい）は、開始（かいし）の日（ひ）の14日前（にちまえ）までに都道府県知事（とどうふけんちじ）に届け出（とどけで）ることが義務付（ぎむづ）けられています。",
+    vocab: [["アスベスト","amiăng, vật liệu sợi độc hại"],["届出（とどけで）","thông báo, báo cáo với cơ quan chức năng"],["解体（かいたい）","phá dỡ, tháo dỡ"]]
+  },
+  {
+    jp: "騒音規制法は、何を目的としていますか。",
+    furigana: "（そうおんきせいほうは、なにを もくてきと していますか。）",
+    vn: "Luật quản lý tiếng ồn có mục đích gì?",
+    options: ["人の健康や生活環境を守るため（ひとの けんこうや せいかつかんきょうを まもるため）","作業員の人数を増やすため（さぎょういんの にんずうを ふやすため）","工事を長く続けるため（こうじを ながく つづけるため）","建物のデザインを決めるため（たてものの デザインを きめるため）"],
+    answer: 0,
+    exp_vn: "Luật quản lý tiếng ồn và Luật phòng chống rung động nhằm bảo vệ sức khỏe của người dân và đảm bảo môi trường sống an toàn bằng cách thực thi các quy định cần thiết đối với tiếng ồn và rung động phát sinh từ công trường và nhà máy.",
+    exp_jp: "騒音規制法（そうおんきせいほう）・振動防止法（しんどうぼうしほう）は、工場（こうじょう）や建設工事（けんせつこうじ）に伴（ともな）って発生（はっせい）する騒音（そうおん）や振動（しんどう）について必要（ひつよう）な規制（きせい）を行（おこな）い、生活環境（せいかつかんきょう）を保全（ほぜん）し、国民（こくみん）の健康（けんこう）の保護（ほご）に役立（やくだ）てることを目的（もくてき）としています。",
+    vocab: [["騒音規制法（そうおんきせいほう）","Luật quản lý tiếng ồn"],["生活環境（せいかつかんきょう）","môi trường sống"],["振動（しんどう）","rung động, chấn động"]]
+  },
+  {
+    jp: "建設工事の騒音や振動を減らすためには、どれが正しいですか。",
+    furigana: "（けんせつこうじの そうおんや しんどうを へらすためには、どれが ただしいですか。）",
+    vn: "Để giảm tiếng ồn và rung động trong thi công xây dựng, biện pháp nào là đúng?",
+    options: ["低騒音型機械を使う（ていそうおんがたきかいを つかう）","夜中に作業する（よなかに さぎょうする）","機械を大声で使う（きかいを おおごえで つかう）","防音施設を壊す（ぼうおんしせつを こわす）"],
+    answer: 0,
+    exp_vn: "Khi thiết kế công trình xây dựng, phải xem xét để giảm tiếng ồn và rung động. Một trong những biện pháp được khuyến khích là sử dụng máy móc loại ít tiếng ồn.",
+    exp_jp: "低騒音（ていそうおん）および低振動（ていしんどう）の施工法（せこうほう）の選択（せんたく）、低騒音型建設機械（ていそうおんがたけんせつきかい）の選択（せんたく）、防音施設（ぼうおんしせつ）などの設置（せっち）が有効（ゆうこう）な対策（たいさく）です。",
+    vocab: [["低騒音型機械（ていそうおんがたきかい）","máy móc loại ít tiếng ồn"],["防音施設（ぼうおんしせつ）","công trình cách âm"],["振動（しんどう）","rung động"]]
+  },
+  {
+    jp: "水質汚濁防止法は、何を守るための法律ですか。",
+    furigana: "（すいしつおだくぼうしほうは、なにを まもるための ほうりつですか。）",
+    vn: "Luật phòng chống ô nhiễm nước nhằm bảo vệ điều gì?",
+    options: ["水の汚染を防ぐ（みずの おせんを ふせぐ）","工事のスピードを上げる（こうじの スピードを あげる）","川に魚を入れる（かわに さかなを いれる）","建物を高く建てる（たてものを たかく たてる）"],
+    answer: 0,
+    exp_vn: "Luật phòng chống ô nhiễm nước được ban hành để ngăn ngừa ô nhiễm chất lượng nước của khu vực nước công cộng và nước ngầm. Nếu xả nước thải từ công trường vào cống hoặc sông ngòi, phải tuân theo các tiêu chuẩn do từng tỉnh thành quy định.",
+    exp_jp: "公共用水域（こうきょうようすいいき）や地下水（ちかすい）の水質汚染（すいしつおせん）を防止（ぼうし）するために制定（せいてい）された法律（ほうりつ）です。",
+    vocab: [["水質汚濁（すいしつおだく）","ô nhiễm chất lượng nước"],["公共用水域（こうきょうようすいいき）","khu vực nước công cộng như sông, hồ"],["地下水（ちかすい）","nước ngầm"]]
+  },
+  {
+    jp: "消防法の目的はどれですか。",
+    furigana: "（しょうぼうほうの もくてきは どれですか。）",
+    vn: "Mục đích của Luật phòng cháy chữa cháy là gì?",
+    options: ["火災や地震による被害を減らすこと（かさいや じしんによる ひがいを へらすこと）","たくさん火を使えるようにすること（たくさん ひを つかえるように すること）","建物の色を変えること（たてものの いろを かえること）","工事現場を静かにすること（こうじげんばを しずかにすること）"],
+    answer: 0,
+    exp_vn: "Mục đích của Luật phòng cháy chữa cháy là ngăn ngừa và dập tắt hỏa hoạn để bảo vệ tính mạng và tài sản của người dân, giảm thiệt hại do hỏa hoạn và động đất.",
+    exp_jp: "消防法（しょうぼうほう）は、火災（かさい）を予防（よぼう）・警戒（けいかい）・鎮圧（ちんあつ）し、国民（こくみん）の生命（せいめい）・身体（しんたい）および財産（ざいさん）を火災（かさい）から保護（ほご）するとともに、火災（かさい）または地震等（じしんとう）の災害（さいがい）による被害（ひがい）を軽減（けいげん）することを目的（もくてき）としています。",
+    vocab: [["消防法（しょうぼうほう）","Luật phòng cháy chữa cháy"],["火災（かさい）","hỏa hoạn, đám cháy"],["軽減（けいげん）","giảm thiểu, giảm nhẹ"]]
+  },
+  {
+    jp: "水道法で定められている技術者や技能者は、どのように作業を行う必要がありますか。",
+    furigana: "（すいどうほうで さだめられている ぎじゅつしゃや ぎのうしゃは、どのように さぎょうを おこなう ひつようが ありますか。）",
+    vn: "Người lao động được quy định trong Luật nước cấp cần thực hiện công việc như thế nào?",
+    options: ["自己判断で自由に作業する（じこはんだんで じゆうに さぎょうする）","作業者の指示に従わず作業する（さぎょうしゃの しじに したがわず さぎょうする）","技術者などの指示のもとで作業する（ぎじゅつしゃなどの しじのもとで さぎょうする）"],
+    answer: 2,
+    exp_vn: "Luật nước cấp quy định phải bố trí các kỹ sư và người thợ theo đúng quy định và thực hiện công việc theo hướng dẫn của họ. Không được tự ý làm việc mà không có sự chỉ dẫn của người có chuyên môn.",
+    exp_jp: "水道法（すいどうほう）で定（さだ）められた技術者（ぎじゅつしゃ）・技能者（ぎのうしゃ）を配置（はいち）し、その指示（しじ）のもとで作業（さぎょう）を行（おこな）わなければなりません。",
+    vocab: [["水道法（すいどうほう）","Luật nước cấp"],["技術者（ぎじゅつしゃ）","kỹ sư, người có kỹ thuật"],["指示（しじ）","chỉ thị, hướng dẫn"]]
+  },
+  {
+    jp: "ガス事業法の目的はどれですか。",
+    furigana: "（ガスじぎょうほうの もくてきは どれですか。）",
+    vn: "Mục đích của Luật kinh doanh khí ga là gì?",
+    options: ["ガスをできるだけ安く販売する（ガスを できるだけ やすく はんばいする）","ガス使用者の保護と保安の確保（ガスしようしゃの ほごと ほあんの かくほ）","ガスのにおいをなくすこと（ガスの においを なくすこと）"],
+    answer: 1,
+    exp_vn: "Luật kinh doanh khí ga được ban hành nhằm đảm bảo an toàn và bảo vệ người sử dụng khí ga. Luật này quy định chi tiết về máy móc, thiết bị và thoát khí khi sử dụng ga.",
+    exp_jp: "ガス事業法（ガスじぎょうほう）は、導管（どうかん）によりガスを供給（きょうきゅう）する都市（とし）ガス事業（じぎょう）に関（かん）して、保安（ほあん）の確保（かくほ）や、ガスの使用者（しようしゃ）の保護（ほご）を目的（もくてき）として、事業者（じぎょうしゃ）への規制（きせい）を定（さだ）めた法律（ほうりつ）です。",
+    vocab: [["ガス事業法（ガスじぎょうほう）","Luật kinh doanh khí ga"],["保安（ほあん）","an toàn, bảo an"],["使用者（しようしゃ）","người sử dụng"]]
+  },
+  {
+    jp: "電気事業法では、何を守るために電気設備などの基準を定めていますか。",
+    furigana: "（でんきじぎょうほうでは、なにを まもるために でんきせつびなどの きじゅんを さだめていますか。）",
+    vn: "Luật kinh doanh điện quy định tiêu chuẩn thiết bị điện nhằm bảo vệ điều gì?",
+    options: ["電気を高く売るため（でんきを たかく うるため）","使用者の利益と公共の安全を守るため（しようしゃの りえきと こうきょうの あんぜんを まもるため）","感電しても驚かないようにするため（かんでんしても おどろかないように するため）"],
+    answer: 1,
+    exp_vn: "Luật kinh doanh điện quy định các tiêu chuẩn nhằm bảo vệ lợi ích của người sử dụng điện, đảm bảo an toàn công cộng và bảo vệ môi trường thông qua quản lý thi công, bảo trì và vận hành các công trình điện.",
+    exp_jp: "電気事業法（でんきじぎょうほう）は、電気（でんき）の使用者（しようしゃ）の利益（りえき）を保護（ほご）するとともに、電気工作物（でんきこうさくぶつ）の工事（こうじ）、維持（いじ）および運用（うんよう）を規制（きせい）することで、公共（こうきょう）の安全（あんぜん）を確保（かくほ）し、環境（かんきょう）の保全（ほぜん）を図（はか）ることを目的（もくてき）としています。",
+    vocab: [["電気事業法（でんきじぎょうほう）","Luật kinh doanh điện"],["利益（りえき）","lợi ích"],["公共の安全（こうきょうのあんぜん）","an toàn công cộng"]]
+  },
+  {
+    jp: "電気通信事業法で、工事を行うときに必要なものは何ですか。",
+    furigana: "（でんきつうしんじぎょうほうで、こうじを おこなうときに ひつようなものは なんですか。）",
+    vn: "Theo Luật kinh doanh viễn thông, khi thực hiện thi công cần có gì?",
+    options: ["テレビ","工事担任者の資格（こうじたんにんしゃの しかく）","電気ストーブ（でんきストーブ）"],
+    answer: 1,
+    exp_vn: "Khi kết nối các thiết bị đầu cuối như điện thoại hoặc máy tính với đường dây viễn thông, nếu thi công không đúng cách có thể gây hư hỏng cho đường dây. Vì vậy bắt buộc phải thực hiện và giám sát thi công bởi kỹ sư có chứng chỉ 工事担任者.",
+    exp_jp: "「工事担任者資格（こうじたんにんしゃしかく）」を持（も）つ技術者（ぎじゅつしゃ）による工事（こうじ）の実施（じっし）や監督（かんとく）が義務付（ぎむづ）けられています。",
+    vocab: [["電気通信事業法（でんきつうしんじぎょうほう）","Luật kinh doanh viễn thông"],["工事担任者（こうじたんにんしゃ）","người chủ nhiệm thi công viễn thông"],["資格（しかく）","bằng cấp, chứng chỉ"]]
+  },
+  {
+    jp: "電波法では、無線機を使うときに何が必要ですか。",
+    furigana: "（でんぱほうでは、むせんきを つかうときに なにが ひつようですか。）",
+    vn: "Theo Luật tần số vô tuyến điện, khi sử dụng thiết bị vô tuyến cần có gì?",
+    options: ["免許（めんきょ）","パスポート","電池（でんち）"],
+    answer: 0,
+    exp_vn: "Việc sử dụng thiết bị truyền tin cần phải có giấy phép tùy thuộc vào đầu ra của sóng và tần số sử dụng. Nếu sử dụng máy bộ đàm cần có giấy phép mà không có giấy phép là bất hợp pháp.",
+    exp_jp: "免許（めんきょ）が必要（ひつよう）なトランシーバーを、無免許（むめんきょ）で使用（しよう）すると違法（いほう）になります。",
+    vocab: [["電波法（でんぱほう）","Luật tần số vô tuyến điện"],["免許（めんきょ）","giấy phép"],["無線機（むせんき）","thiết bị vô tuyến, máy bộ đàm"]]
+  },
+  {
+    jp: "航空法では、ドローンを使うときに何が必要ですか。",
+    furigana: "（こうくうほうでは、ドローンを つかうときに なにが ひつようですか。）",
+    vn: "Theo Luật hàng không, khi sử dụng máy bay không người lái cần phải làm gì?",
+    options: ["飲酒（いんしゅ）","登録（とうろく）","日傘（ひがさ）"],
+    answer: 1,
+    exp_vn: "Theo Luật hàng không, máy bay không người lái có trọng lượng từ 100g trở lên có nghĩa vụ phải đăng ký. Ngoài ra còn có các quy tắc như cấm bay khi say rượu, cấm bay ban đêm và cấm bay ngoài tầm nhìn.",
+    exp_jp: "重量（じゅうりょう）が100g以上（いじょう）のドローンは、無人航空機（むじんこうくうき）としての登録（とうろく）が義務化（ぎむか）されています。",
+    vocab: [["航空法（こうくうほう）","Luật hàng không"],["ドローン","máy bay không người lái"],["登録（とうろく）","đăng ký"]]
+  },
+  {
+    jp: "駐車場法によって、駐車場工事を始める前に何をしなければなりませんか。",
+    furigana: "（ちゅうしゃじょうほうによって、ちゅうしゃじょうこうじを はじめる まえに なにを しなければなりませんか。）",
+    vn: "Theo Luật bãi đỗ xe, trước khi bắt đầu thi công bãi đỗ xe phải làm gì?",
+    options: ["近所の人に挨拶する（きんじょの ひとに あいさつする）","自治体に届出する（じちたいに とどけでする）","車をたくさん集める（くるまを たくさん あつめる）"],
+    answer: 1,
+    exp_vn: "Theo Luật bãi đỗ xe, nếu xây dựng bãi đỗ xe, cần thông báo cho chính quyền địa phương trước khi bắt đầu xây dựng. Đây là thủ tục bắt buộc để đảm bảo giao thông đường bộ được thuận lợi.",
+    exp_jp: "駐車場（ちゅうしゃじょう）の工事（こうじ）を行（おこな）う場合（ばあい）には、工事開始前（こうじかいしまえ）に自治体（じちたい）に届け出（とどけで）をする必要（ひつよう）があります。",
+    vocab: [["駐車場法（ちゅうしゃじょうほう）","Luật bãi đỗ xe"],["自治体（じちたい）","chính quyền địa phương"],["届出（とどけで）","thông báo, báo cáo với cơ quan chức năng"]]
+  },
+  {
+    jp: "ダムの目的には、大雨のときに川の水をためて水害を防ぐ（　）と、農業や工業に水を供給する（　）がある。",
+    furigana: "（ダムの もくてきには、おおあめの ときに かわの みずを ためて すいがいを ふせぐ（　）と、のうぎょうや こうぎょうに みずを きょうきゅうする（　）がある。）",
+    vn: "Hai mục đích chính của đập là phòng chống lũ và gì?",
+    options: ["治水と利水（ちすいと りすい）","防災と排水（ぼうさいと はいすい）","貯水と浄水（ちょすいと じょうすい）"],
+    answer: 0,
+    exp_vn: "Đập có 2 mục đích là 治水 và 利水. 治水 là tích trữ nước để tránh lũ lụt khi mưa lớn. 利水 là điều chỉnh lượng nước để sử dụng ổn định trong nông nghiệp và công nghiệp, đồng thời phát điện thủy lực.",
+    exp_jp: "「治水（ちすい）」では大雨（おおあめ）が降（ふ）った時（とき）に水害（すいがい）を起（お）こさないように水（みず）をためます。「利水（りすい）」では農業（のうぎょう）や工業（こうぎょう）で安定（あんてい）した水量調節（すいりょうちょうせつ）の役割（やくわり）があります。",
+    vocab: [["治水（ちすい）","kiểm soát nước, phòng chống lũ lụt"],["利水（りすい）","sử dụng nước, khai thác nguồn nước"],["水害（すいがい）","lũ lụt, thiệt hại do nước"]]
+  },
+  {
+    jp: "ダム工事の特徴として正しいものはどれか。",
+    furigana: "（ダムこうじの とくちょうとして ただしいものは どれか。）",
+    vn: "Đặc điểm nào dưới đây là đúng về thi công đập?",
+    options: ["小規模な工事で、重機は使わない（しょうきぼな こうじで、じゅうきは つかわない）","ダムは山の中に作られることが多い（ダムは やまの なかに つくられることが おおい）","水道管の交換を行う工事である（すいどうかんの こうかんを おこなう こうじである）"],
+    answer: 1,
+    exp_vn: "Nhật Bản là đất nước có nhiều sông chảy từ núi, các con đập thường được xây dựng ở vùng núi nơi đầu nguồn sông. Thi công đập là công trình quy mô lớn, sử dụng nhiều máy móc xây dựng cỡ lớn.",
+    exp_jp: "日本（にほん）は山（やま）から流（なが）れる河川（かせん）の多（おお）い国（くに）です。ダム工事（こうじ）は大規模（だいきぼ）な工事（こうじ）で、おおがた建設用機械（けんせつようきかい）がたくさん使（つか）われます。",
+    vocab: [["ダム工事（ダムこうじ）","thi công đập"],["大規模（だいきぼ）","quy mô lớn"],["重機（じゅうき）","máy móc hạng nặng"]]
+  },
+  {
+    jp: "河川や海岸を守るために作られるものはどれか。",
+    furigana: "（かせんや かいがんを まもるために つくられるものは どれか。）",
+    vn: "Công trình nào được xây dựng để bảo vệ sông ngòi và bờ biển?",
+    options: ["防波堤（ぼうはてい）","トンネル","エレベーター"],
+    answer: 0,
+    exp_vn: "Để bảo vệ người và tài sản khỏi thiên tai, người ta thi công các công trình như đê chắn sóng, đê ngăn triều, kè sông, đê sông và kênh dẫn nước. 防波堤 là công trình ngăn sóng bảo vệ bờ biển và cảng.",
+    exp_jp: "防波堤（ぼうはてい）、防潮堤（ぼうちょうてい）、河川（かせん）の護岸（ごがん）、堤防（ていぼう）、水路（すいろ）などの工事（こうじ）を行（おこな）います。",
+    vocab: [["防波堤（ぼうはてい）","đê chắn sóng"],["堤防（ていぼう）","đê, đê điều"],["護岸（ごがん）","kè sông, bờ kè"]]
+  },
+  {
+    jp: "道路工事に関係するものはどれか。",
+    furigana: "（どうろこうじに かんけいするものは どれか。）",
+    vn: "Điều nào dưới đây liên quan đến thi công đường bộ?",
+    options: ["アスファルトの舗装（アスファルトの ほそう）","エアコンの取付け（エアコンの とりつけ）","ビルの窓清掃（ビルの まどせいそう）"],
+    answer: 0,
+    exp_vn: "Thi công đường bộ bao gồm lát mặt đường bằng nhựa đường hoặc xi măng, lắp đặt biển báo, đèn tín hiệu, đèn chiếu sáng và nhiều hạng mục chuyên ngành khác.",
+    exp_jp: "道路工事（どうろこうじ）では、アスファルトやセメントで表面（ひょうめん）を舗装（ほそう）するだけではなく、標識（ひょうしき）・標示（ひょうじ）などの設置（せっち）、信号（しんごう）や外灯（がいとう）の設置（せっち）なども行（おこな）われます。",
+    vocab: [["アスファルト","nhựa đường"],["舗装（ほそう）","lát đường, trải mặt đường"],["標識（ひょうしき）","biển báo"]]
+  },
+  {
+    jp: "トンネル工事が行われる場所はどれか。",
+    furigana: "（トンネルこうじが おこなわれる ばしょは どれか。）",
+    vn: "Thi công đường hầm thường được thực hiện ở đâu?",
+    options: ["山（やま）","空港（くうこう）","海底ケーブル（かいていケーブル）"],
+    answer: 0,
+    exp_vn: "Đường hầm xuyên núi 山岳トンネル là loại đường hầm được thi công bằng cách chủ yếu khoan đá cứng trên núi. Đây là một trong 4 loại đường hầm cùng với đường hầm lộ thiên, đường hầm khiên và đường hầm khoan kích ngầm.",
+    exp_jp: "山岳（さんがく）トンネルは、主（おも）として山岳部（さんがくぶ）の硬岩（こうがん）を掘削（くっさく）するトンネル工法（こうほう）です。",
+    vocab: [["山岳トンネル（さんがくトンネル）","đường hầm xuyên núi"],["硬岩（こうがん）","đá cứng, đá gốc"],["掘削（くっさく）","đào, khoan đào"]]
+  },
+  {
+    jp: "山岳トンネルの工事で使われる方法はどれか。",
+    furigana: "（さんがくトンネルの こうじで つかわれる ほうほうは どれか。）",
+    vn: "Phương pháp nào được sử dụng trong thi công đường hầm xuyên núi?",
+    options: ["NATM","塗装（とそう）","板金（ばんきん）"],
+    answer: 0,
+    exp_vn: "NATM là phương pháp thi công đường hầm xuyên núi, trong đó dùng thuốc nổ hoặc máy khoan hầm để đào, rồi chống đỡ đường hầm bằng cách lắp đặt bê tông phun, giàn đỡ bằng thép và bu lông chốt trên bề mặt khoan.",
+    exp_jp: "発破（はっぱ）やトンネル掘削機械等（くっさくきかいとう）により掘削（くっさく）を行（おこな）い、掘削面（くっさくめん）に吹付（ふきつ）けコンクリート、鋼製支保工（こうせいしほこう）およびロックボルトを設置（せっち）することでトンネルを支（ささ）えるNATM（ナトム）と呼（よ）ばれる工法（こうほう）が使（つか）われます。",
+    vocab: [["NATM（ナトム）","phương pháp thi công đường hầm Áo"],["吹付けコンクリート（ふきつけコンクリート）","bê tông phun"],["ロックボルト","bu lông chốt đá"]]
+  },
+  {
+    jp: "地表から掘り下げてトンネルを作る工法はどれか。",
+    furigana: "（ちひょうから ほりさげて トンネルを つくる こうほうは どれか。）",
+    vn: "Phương pháp đào từ mặt đất xuống để tạo đường hầm được gọi là gì?",
+    options: ["山岳トンネル（さんがくトンネル）","開削トンネル（かいさくトンネル）","推進トンネル（すいしんトンネル）"],
+    answer: 1,
+    exp_vn: "Đường hầm lộ thiên là đường hầm được đào từ mặt đất xuống đồng thời ngăn chặn lở đất bằng giàn đỡ. Sau khi xây dựng đường hầm, lấp lại những phần ngoài đường hầm.",
+    exp_jp: "開削（かいさく）トンネルとは、地表面（ちひょうめん）から土留（どど）め支保工（しほこう）で地山（じやま）の崩壊（ほうかい）を防（ふせ）ぎながら、掘削（くっさく）します。トンネル建設後（けんせつご）、トンネル以外（いがい）の部分（ぶぶん）を埋（う）め戻（もど）す工法（こうほう）です。",
+    vocab: [["開削トンネル（かいさくトンネル）","đường hầm lộ thiên"],["地表（ちひょう）","mặt đất, bề mặt đất"],["埋め戻す（うめもどす）","lấp lại"]]
+  },
+  {
+    jp: "シールドマシンを使って掘削するトンネル工法はどれか。",
+    furigana: "（シールドマシンを つかって くっさくする トンネルこうほうは どれか。）",
+    vn: "Phương pháp thi công đường hầm sử dụng máy đào kiểu khiên để khoan là gì?",
+    options: ["開削トンネル（かいさくトンネル）","山岳トンネル（さんがくトンネル）","シールドトンネル"],
+    answer: 2,
+    exp_vn: "Đường hầm khiên là phương pháp khoan hầm sử dụng máy khoan hầm chuyên dụng gọi là máy đào kiểu khiên. Phương pháp này có thể áp dụng cho cả nền đất yếu và kể cả có các công trình ở ngay phía trên.",
+    exp_jp: "シールドトンネルとは、シールドマシンと呼（よ）ばれるトンネル掘削（くっさく）専用（せんよう）のトンネル掘進機（くっしんき）を使（つか）ってトンネルを掘削（くっさく）する工法（こうほう）です。軟弱（なんじゃく）な地盤（じばん）にも適用（てきよう）でき、直上（ちょくじょう）に既設構造物（きせつこうぞうぶつ）があっても適用可能（てきようかのう）です。",
+    vocab: [["シールドマシン","máy đào kiểu khiên"],["軟弱地盤（なんじゃくじばん）","nền đất yếu"],["掘進機（くっしんき）","máy khoan hầm"]]
+  },
+  {
+    jp: "推進トンネルの工事に使われる管はどれか。",
+    furigana: "（すいしんトンネルの こうじに つかわれる かんは どれか。）",
+    vn: "Loại ống nào được sử dụng trong thi công đường hầm khoan kích ngầm?",
+    options: ["紙管（かみかん）","コンクリート管（コンクリートかん）","プラスチック管（プラスチックかん）"],
+    answer: 1,
+    exp_vn: "Trong thi công đường hầm khoan kích ngầm, ống được sử dụng bao gồm ống bê tông, ống gang dẻo và ống thép. Hệ thống này chủ yếu được sử dụng làm đường ống hạ tầng xã hội như thoát nước, cấp nước, điện, viễn thông và khí ga ở các đô thị.",
+    exp_jp: "使用（しよう）する推進管（すいしんかん）には、コンクリート管（かん）、ダクタイル管（かん）、鋼管（こうかん）などがあり、主（おも）に都市部（としぶ）での社会基盤（しゃかいきばん）の管路（かんろ）に利用（りよう）されます。",
+    vocab: [["推進管（すいしんかん）","ống kích, ống dùng trong thi công khoan kích ngầm"],["コンクリート管（コンクリートかん）","ống bê tông"],["管路（かんろ）","đường ống, hệ thống ống ngầm"]]
+  },
+  {
+    jp: "橋を支えるために行う工事を何というか。",
+    furigana: "（はしを ささえるために おこなう こうじを なんと いうか。）",
+    vn: "Thi công phần móng và trụ đỡ để chống đỡ cây cầu được gọi là gì?",
+    options: ["上部工（じょうぶこう）","下部工（かぶこう）","装飾工事（そうしょくこうじ）"],
+    answer: 1,
+    exp_vn: "Thi công cầu được thực hiện theo 2 công đoạn chính là 下部工 và 上部工. 下部工 là phần thi công nền móng để đỡ cây cầu, còn 上部工 là thi công thân cầu để xe cộ và người đi qua.",
+    exp_jp: "橋梁工事（きょうりょうこうじ）は、大（おお）きく「下部工（かぶこう）」と「上部工（じょうぶこう）」の2つの工程（こうてい）で行（おこな）われます。下部工（かぶこう）では、橋（はし）を支（ささ）えるための基礎工事（きそこうじ）を行（おこな）います。",
+    vocab: [["下部工（かぶこう）","phần công trình bên dưới, móng và trụ cầu"],["上部工（じょうぶこう）","phần công trình bên trên, thân cầu"],["橋梁（きょうりょう）","cầu, công trình cầu"]]
+  },
+  {
+    jp: "船が波の影響を受けずに安全にとまれるようにする施設はどれか。",
+    furigana: "（ふねが なみの えいきょうを うけずに あんぜんに とまれるように する しせつは どれか。）",
+    vn: "Công trình nào giúp tàu thuyền có thể neo đậu an toàn mà không bị ảnh hưởng bởi sóng?",
+    options: ["堤防（ていぼう）","防波堤（ぼうはてい）","トンネル","鉄道橋（てつどうきょう）"],
+    answer: 1,
+    exp_vn: "防波堤 là công trình để tàu thuyền có thể neo đậu an toàn và bốc dỡ hàng hóa bằng cách ngăn sóng không tràn vào cảng. Thi công đê chắn sóng bao gồm đổ đá xuống đáy biển rồi đặt các thùng bê tông ケーソン lên trên.",
+    exp_jp: "船（ふね）が安全（あんぜん）にとまったり、荷物（にもつ）を積（つ）んだり下（お）ろしたりできるように波（なみ）が港（みなと）に入（はい）らないようにする施設（しせつ）を防波堤（ぼうはてい）と言（い）います。",
+    vocab: [["防波堤（ぼうはてい）","đê chắn sóng"],["堤防（ていぼう）","đê, đê điều bảo vệ sông"],["安全（あんぜん）","an toàn"]]
+  },
+  {
+    jp: "鉄道工事には、次のうちどのような工事が関わるか。",
+    furigana: "（てつどうこうじには、つぎのうち どのような こうじが かかわるか。）",
+    vn: "Thi công đường sắt liên quan đến loại công trình nào dưới đây?",
+    options: ["電気設備工事（でんきせつびこうじ）","建築工事（けんちくこうじ）","土木工事（どぼくこうじ）","すべて"],
+    answer: 3,
+    exp_vn: "Thi công đường sắt không chỉ là thi công hạ tầng kỹ thuật mà còn liên quan đến hầu hết các thi công chuyên ngành trong xây dựng như thi công lắp đặt thiết bị điện, thi công xây dựng nhà ga v.v.",
+    exp_jp: "鉄道工事（てつどうこうじ）は、土木工事（どぼくこうじ）だけではなく、電気設備工事（でんきせつびこうじ）や建築工事（けんちくこうじ）など、建設（けんせつ）に関（かか）わるほとんどの専門工事（せんもんこうじ）が関（かか）わって完成（かんせい）する工事（こうじ）です。",
+    vocab: [["鉄道工事（てつどうこうじ）","thi công đường sắt"],["電気設備工事（でんきせつびこうじ）","thi công lắp đặt thiết bị điện"],["専門工事（せんもんこうじ）","thi công chuyên ngành"]]
+  },
+  {
+    jp: "浄水場や下水処理場の敷地造成工事は、どのような工事に分類されますか。",
+    furigana: "（じょうすいじょうや げすいしょりじょうの しきちぞうせいこうじは、どのような こうじに ぶんるいされますか。）",
+    vn: "Thi công chuẩn bị mặt bằng cho nhà máy lọc nước và nhà máy xử lý nước thải được phân loại là loại công trình nào?",
+    options: ["建築工事（けんちくこうじ）","機械工事（きかいこうじ）","土木工事（どぼくこうじ）"],
+    answer: 2,
+    exp_vn: "Thi công cấp thoát nước bao gồm thi công xây dựng như chuẩn bị mặt bằng thi công cho nhà máy lọc nước và nhà máy xử lý nước thải. Đây được phân loại là thi công hạ tầng kỹ thuật.",
+    exp_jp: "上下水道工事（じょうげすいどうこうじ）には、土木工事（どぼくこうじ）として行（おこな）われる工事（こうじ）があります。土木工事（どぼくこうじ）としては、浄水場施設（じょうすいじょうしせつ）や下水処理場（げすいしょりじょう）の敷地造成（しきちぞうせい）などの建設工事（けんせつこうじ）を行（おこな）います。",
+    vocab: [["浄水場（じょうすいじょう）","nhà máy lọc nước"],["下水処理場（げすいしょりじょう）","nhà máy xử lý nước thải"],["敷地造成（しきちぞうせい）","chuẩn bị mặt bằng"]]
+  },
+  {
+    jp: "台風や豪雨、地震などの自然災害で被害を受けた施設を直す工事は何ですか。",
+    furigana: "（たいふうや ごうう、じしんなどの しぜんさいがいで ひがいを うけた しせつを なおす こうじは なんですか。）",
+    vn: "Thi công sửa chữa các công trình bị hư hỏng do thiên tai như bão, mưa lớn, động đất được gọi là gì?",
+    options: ["災害復旧工事（さいがいふっきゅうこうじ）","配管工事（はいかんこうじ）","清掃工事（せいそうこうじ）"],
+    answer: 0,
+    exp_vn: "Hàng năm tại Nhật Bản, các cơ sở hạ tầng kỹ thuật bị hư hỏng do thiên tai. Thi công nhanh chóng sửa chữa các cơ sở bị hư hỏng này gọi là 災害復旧工事. Đối tượng bao gồm sông ngòi, bờ biển, đường xá, bến cảng và hệ thống cấp thoát nước.",
+    exp_jp: "日本（にほん）では毎年（まいとし）、台風（たいふう）や豪雨（ごうう）、地震（じしん）などの自然災害（しぜんさいがい）で、道路（どうろ）や河川（かせん）などの土木施設（どぼくしせつ）が被害（ひがい）を受（う）けています。被害（ひがい）を受（う）けた施設（しせつ）を迅速（じんそく）に復旧（ふっきゅう）する工事（こうじ）です。",
+    vocab: [["災害復旧工事（さいがいふっきゅうこうじ）","thi công khắc phục hậu quả thiên tai"],["迅速（じんそく）","nhanh chóng, khẩn trương"],["自然災害（しぜんさいがい）","thiên tai"]]
+  }
+];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let timerSec = 60 * 60;
+let timerInterval = null;
+
+function init() {
+  renderSidebar(); renderQuestion(0); startTimer(); updateFooter();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timerSec--;
+    updateTimer();
+    if (timerSec <= 0) { clearInterval(timerInterval); endExam(); }
+  }, 1000);
+}
+
+function updateTimer() {
+  const h = String(Math.floor(timerSec / 3600)).padStart(2,'0');
+  const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2,'0');
+  const s = String(timerSec % 60).padStart(2,'0');
+  const el = document.getElementById('timer');
+  el.textContent = `${h}:${m}:${s}`;
+  el.className = timerSec <= 300 ? 'danger' : timerSec <= 600 ? 'warn' : '';
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn ' + (i === current ? 'active' : answers[i] !== null ? 'answered' : 'unanswered');
+    btn.textContent = i + 1;
+    btn.onclick = () => goTo(i);
+    sb.appendChild(btn);
+  });
+}
+
+function renderQuestion(idx) {
+  const q = QUESTIONS[idx];
+  document.getElementById('q-pos').textContent = idx + 1;
+
+  const optsHTML = q.options.map((opt, i) => {
+    let cls = '', badge = '';
+    if (answers[idx] !== null) {
+      if (i === q.answer) { cls = 'show-correct'; badge = '<span class="opt-badge">✓</span>'; }
+      else if (i === answers[idx]) { cls = 'selected-wrong'; badge = '<span class="opt-badge">✗</span>'; }
+    }
+    return `<div class="opt ${cls}" onclick="selectAnswer(${i})">
+      <div class="opt-num">${i+1}</div>
+      <div class="opt-text"><div class="opt-jp">${opt}</div></div>
+      ${badge}
+    </div>`;
+  }).join('');
+
+  document.getElementById('q-body').innerHTML = `
+    <div class="q-number">第${idx+1}問（だい${idx+1}もん）</div>
+    <div class="q-text-jp">${q.jp}</div>
+    <div class="q-furigana">${q.furigana}</div>
+    <div class="options">${optsHTML}</div>
+  `;
+
+  const expEl = document.getElementById('explanation');
+  if (answers[idx] !== null) {
+    const correct = answers[idx] === q.answer;
+    expEl.innerHTML = `
+      <div class="exp-header">
+        <span class="exp-badge ${correct?'correct':'wrong'}">${correct?'正解 ✓':'不正解 ✗'}</span>
+        <span class="exp-answer-label">正解：<span class="exp-answer-val">${q.options[q.answer]}</span></span>
+      </div>
+      <div class="exp-question-vn">
+        <div class="exp-question-label">Đề bài / 問題の意味</div>
+        ${q.vn}
+      </div>
+      <div class="exp-section">
+        <div class="exp-section-label">Giải thích / 解説</div>
+        <div class="exp-text-vn">${q.exp_vn}</div>
+        <div class="exp-text-jp">${q.exp_jp}</div>
+      </div>
+      <div class="exp-section">
+        <div class="exp-section-label">Từ vựng / 単語</div>
+        <div class="vocab-grid">
+          ${q.vocab.map(v=>`<div class="vocab-item"><div class="vocab-jp">${v[0]}</div><div class="vocab-vn">${v[1]}</div></div>`).join('')}
+        </div>
+      </div>
+    `;
+    expEl.classList.add('show');
+  } else {
+    expEl.innerHTML = ''; expEl.classList.remove('show');
+  }
+}
+
+function selectAnswer(optIdx) {
+  if (answers[current] !== null) return;
+  answers[current] = optIdx;
+  renderQuestion(current); renderSidebar(); updateFooter(); updateProgress();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= QUESTIONS.length) return;
+  goTo(next);
+}
+
+function goTo(idx) {
+  current = idx;
+  renderQuestion(idx); renderSidebar(); updateFooter(); window.scrollTo(0, 0);
+}
+
+function updateFooter() {
+  document.getElementById('f-cur').textContent = current + 1;
+  document.getElementById('f-total').textContent = QUESTIONS.length;
+  document.getElementById('f-answered').textContent = answers.filter(a => a !== null).length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === QUESTIONS.length - 1;
+}
+
+function updateProgress() {
+  const pct = (answers.filter(a => a !== null).length / QUESTIONS.length * 100).toFixed(1);
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function endExam() {
+  clearInterval(timerInterval);
+  const score = answers.reduce((sum, a, i) => sum + (a === QUESTIONS[i].answer ? 1 : 0), 0);
+  const total = QUESTIONS.length;
+  const pct = Math.round(score / total * 100);
+  document.getElementById('modal-score').textContent = score;
+  document.getElementById('modal-sub').textContent = `/ ${total} 問正解  (${pct}%)`;
+  let msg = '';
+  if (pct >= 80) msg = '素晴らしい！合格ラインを超えました🎉<br>Xuất sắc! Bạn đã vượt qua ngưỡng đậu.';
+  else if (pct >= 60) msg = 'もう少しです。苦手な問題を復習しましょう。<br>Gần rồi! Hãy ôn lại các câu còn sai nhé.';
+  else msg = '基礎からしっかり復習しましょう。<br>Hãy ôn lại kiến thức từ đầu nhé. Cố lên!';
+  document.getElementById('modal-msg').innerHTML = msg;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function restartExam() {
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0; timerSec = 60 * 60;
+  clearInterval(timerInterval);
+  document.getElementById('modal-overlay').classList.remove('show');
+  document.getElementById('progress-bar').style.width = '3.45%';
+  startTimer(); renderSidebar(); renderQuestion(0); updateFooter();
+}
+
+init();
+</script>
+</body>
+</html>
